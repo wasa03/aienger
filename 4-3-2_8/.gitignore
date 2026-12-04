@@ -1,0 +1,10 @@
+# 秘密情報(絶対にアップしない)
+.env
+
+# 自動生成されるもの
+.venv/
+__pycache__/
+.DS_Store
+
+# 自分用の予定表(見本は schedule.example.json)
+schedule.json
