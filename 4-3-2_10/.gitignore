@@ -1,0 +1,13 @@
+# 秘密情報(絶対にアップしない)
+.env
+.env.*
+!.env.example
+token*.json
+tokens/
+credentials*.json
+
+# 自動生成されるもの
+.venv/
+__pycache__/
+logs/
+.DS_Store

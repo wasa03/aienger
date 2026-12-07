@@ -1,0 +1,45 @@
+{# 中央カラム: メール一覧 #}
+<section class="list">
+  <header class="list__header">
+    <div>
+      <h1 class="list__title" id="list-title">今日のチェック</h1>
+      <p class="list__meta" id="list-meta">読み込み中…</p>
+    </div>
+    <button class="button" id="fetch-button" type="button">再取得</button>
+  </header>
+  <p class="notice notice--error" id="list-error" hidden></p>
+  <p class="notice notice--warn" id="list-warning" hidden></p>
+  <div class="list__bulk" id="bulk-bar" hidden>
+    <button class="button button--danger" id="bulk-trash-button" type="button"></button>
+  </div>
+  <ul class="list__items" id="mail-list"></ul>
+</section>
+
+<template id="tpl-section">
+  <li class="section">
+    <span class="section__title" data-field="title"></span>
+    <span class="section__count" data-field="count"></span>
+  </li>
+</template>
+
+<template id="tpl-mail-row">
+  <li>
+    <button class="row" type="button">
+      <div class="row__top">
+        <span class="row__sender" data-field="sender"></span>
+        <span class="row__count" data-field="count"></span>
+        <span class="row__date" data-field="date"></span>
+      </div>
+      <div class="row__subject" data-field="subject"></div>
+      <div class="row__summary" data-field="summary"></div>
+      <div class="row__tags">
+        <span class="status" data-field="status"></span>
+        <span class="row__elapsed" data-field="elapsed"></span>
+        <span class="deadline" data-field="deadline"></span>
+        <span class="tag tag--unread" data-field="unread">未読</span>
+        <span class="row__labels" data-field="labels"></span>
+        <span class="tag tag--account" data-field="account"></span>
+      </div>
+    </button>
+  </li>
+</template>

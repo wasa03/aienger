@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block main %}
+  {% if connected %}
+    {% include "partials/mail_list.html" %}
+    {% include "partials/mail_detail.html" %}
+  {% else %}
+    <main class="empty-page">
+      <h1>Gmail と連携してください</h1>
+      <p>メールを表示するには、設定画面から Gmail アカウントを連携します。</p>
+      <a class="button button--primary" href="{{ url_for('settings') }}">設定画面へ</a>
+    </main>
+  {% endif %}
+{% endblock %}
+{% block scripts %}
+  {% if connected %}
+    <script src="{{ url_for('static', filename='js/settings_store.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/inbox.js') }}"></script>
+  {% endif %}
+{% endblock %}

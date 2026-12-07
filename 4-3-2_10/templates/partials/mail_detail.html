@@ -1,0 +1,54 @@
+{# 右カラム: メール詳細 #}
+<aside class="detail" id="detail">
+  <div class="detail__empty" id="detail-empty">メールを選択してください</div>
+  <div class="detail__body" id="detail-body" hidden>
+    <header class="detail__header">
+      <div class="detail__account" id="detail-account"></div>
+      <h2 class="detail__subject" id="detail-subject"></h2>
+      <div class="detail__actions">
+        <a class="button" id="detail-link" target="_blank" rel="noopener noreferrer">Gmail で開く</a>
+        <button class="button button--danger" id="trash-button" type="button">ゴミ箱に移動</button>
+      </div>
+      <div class="detail__labels" id="detail-labels"></div>
+    </header>
+
+    <section class="panel">
+      <h3 class="panel__title">自動判定(AI は使っていません)</h3>
+      <dl class="facts">
+        <dt>対応状況</dt><dd><span class="status" id="triage-status"></span> <span class="hint" id="triage-elapsed"></span></dd>
+        <dt>判定理由</dt><dd id="triage-reason"></dd>
+        <dt>期限の候補</dt><dd><ul class="deadlines" id="triage-deadlines"></ul></dd>
+        <dt>クライアント候補</dt><dd id="triage-client"></dd>
+      </dl>
+      <p class="hint">期限は本文の「○月○日まで」などを拾った候補です。必ず本文で確認してください。</p>
+    </section>
+
+    <section class="panel">
+      <h3 class="panel__title">対応状況を変更</h3>
+      <div class="status-buttons" id="status-buttons"></div>
+      <p class="hint">Gmail に「AIメール管理/○○」ラベルとして保存されます。相手から新しいメールが届くと、自動判定に戻ります。</p>
+      <p class="notice notice--error" id="action-error" hidden></p>
+    </section>
+
+    <section>
+      <h3 class="panel__title">スレッド内のやり取り</h3>
+      <p class="notice notice--error" id="detail-error" hidden></p>
+      <ol class="messages" id="detail-messages"></ol>
+    </section>
+  </div>
+</aside>
+
+<template id="tpl-message">
+  <li class="message">
+    <details>
+      <summary class="message__head">
+        <span class="message__from" data-field="from"></span>
+        <span class="tag tag--sent" data-field="me">自分</span>
+        <span class="message__date" data-field="date"></span>
+      </summary>
+      <div class="message__meta" data-field="to"></div>
+      <div class="message__text" data-field="body"></div>
+      <div class="message__attachments" data-field="attachments"></div>
+    </details>
+  </li>
+</template>

@@ -1,0 +1,29 @@
+{# 左カラム: ナビゲーション。表示の切り替えは inbox.js が行う(?view=...) #}
+{% set views = [
+  ("today", "今日のチェック", true),
+  ("all", "すべて", true),
+  ("reply", "要返信", true),
+  ("action", "要確認・対応", true),
+  ("waiting", "相手の返信待ち", true),
+  ("deadline", "期限あり", true),
+  ("done", "対応済み", true),
+  ("delete", "削除候補", true),
+  ("client", "クライアント別", true),
+] %}
+<nav class="nav">
+  <div class="nav__brand">Unified Inbox</div>
+  <ul class="nav__list">
+    {% for key, label, enabled in views %}
+      <li>
+        {% if enabled %}
+          <a class="nav__item" href="{{ url_for('index', view=key) }}" data-view="{{ key }}">{{ label }}<span class="nav__count" data-count="{{ key }}"></span></a>
+        {% else %}
+          <span class="nav__item is-disabled" title="AI 分析の追加後に使えます">{{ label }}</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  <div class="nav__footer">
+    <a class="nav__item {% if request.endpoint == 'settings' %}is-active{% endif %}" href="{{ url_for('settings') }}">設定</a>
+  </div>
+</nav>

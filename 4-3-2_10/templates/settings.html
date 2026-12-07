@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}設定 - Unified Inbox{% endblock %}
+{% block main %}
+<main class="settings">
+  <h1>設定</h1>
+
+  <section class="settings__section">
+    <h2>Gmail アカウント連携</h2>
+    {% if error %}<p class="notice notice--error">{{ error }}</p>{% endif %}
+    {% if notice %}<p class="notice notice--ok">{{ notice }}</p>{% endif %}
+    <p class="hint">権限: メールの読み取り、対応状況ラベルの変更、ゴミ箱への移動。送信・完全削除・既読化は行いません。</p>
+    {% if accounts %}
+      <ul class="accounts">
+        {% for email, status in accounts.items() %}
+          <li class="accounts__item">
+            <span class="accounts__email">{{ email }}</span>
+            {% if status == "connected" %}
+              <span class="tag tag--ok">連携中</span>
+              {% if email not in writable %}
+                <span class="tag tag--warn">権限の追加が必要</span>
+                <a class="button button--primary" href="{{ url_for('auth_start', email=email) }}">権限を追加</a>
+              {% endif %}
+              <form method="post" action="{{ url_for('auth_disconnect') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="email" value="{{ email }}">
+                <button class="button" type="submit">解除</button>
+              </form>
+            {% elif status == "expired" %}
+              <span class="tag tag--warn">再連携が必要</span>
+              <a class="button button--primary" href="{{ url_for('auth_start', email=email) }}">再連携</a>
+            {% else %}
+              <span class="tag">未連携</span>
+              <a class="button button--primary" href="{{ url_for('auth_start', email=email) }}">連携する</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="hint">Google の画面では、左のアドレスと同じアカウントを選んでください。アドレスを増やすときは .env の ALLOWED_EMAILS に追加します。</p>
+    {% else %}
+      <p class="notice notice--error">.env の ALLOWED_EMAILS に、連携するアドレスを設定してください。</p>
+    {% endif %}
+  </section>
+
+  <section class="settings__section">
+    <h2>メール取得</h2>
+    <p class="hint">このブラウザ(localStorage)に保存されます。</p>
+    <form id="fetch-settings" class="form">
+      <label class="form__row">
+        <span>取得期間(日)</span>
+        <input type="number" name="days" min="1" max="{{ config.MAX_DAYS }}" required>
+      </label>
+      <label class="form__row">
+        <span>取得件数の上限(1アカウントあたり)</span>
+        <input type="number" name="maxThreads" min="1" max="{{ config.MAX_THREADS_LIMIT }}" required>
+      </label>
+      <p class="hint">「要返信」など未対応の管理ラベルが付いたメールは、期間外でも取得します。</p>
+      <label class="form__row">
+        <span>返信忘れとみなす日数</span>
+        <input type="number" name="replyDays" min="0" max="30" required>
+      </label>
+      <label class="form__row">
+        <span>返信待ちを催促候補にする日数</span>
+        <input type="number" name="waitDays" min="1" max="60" required>
+      </label>
+      <div>
+        <button class="button button--primary" type="submit">保存</button>
+        <span class="hint" data-saved hidden>保存しました</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="settings__section">
+    <h2>判定ルール</h2>
+    <p class="hint">カンマ(,)区切りで複数入力できます。このブラウザ(localStorage)に保存されます。</p>
+    <form id="rule-settings" class="form">
+      <label class="form__row form__row--wide">
+        <span>自分の名前(宛名)</span>
+        <input type="text" name="myNames" placeholder="例: 山田,山﨑">
+      </label>
+      <p class="hint">本文に「名前+様/さま/さん/殿」がない人からのメールは「確認のみ」にします。空欄ならこのルールは使いません。</p>
+      <label class="form__row form__row--wide">
+        <span>要返信にしない宛先</span>
+        <input type="text" name="ignoreTo" placeholder="例: example.com, info@example.com">
+      </label>
+      <p class="hint">このドメインやアドレス宛てに届いたメールは「確認のみ」にします。</p>
+      <label class="form__row form__row--wide">
+        <span>重要な差出人</span>
+        <input type="text" name="importantSenders" placeholder="例: print-example.co.jp">
+      </label>
+      <p class="hint">差出人のアドレスや名前にこの文字が含まれるメールは、通知や宛名なしでも「要確認・対応」として必ず表示します。</p>
+      <div>
+        <button class="button button--primary" type="submit">保存</button>
+        <span class="hint" data-saved hidden>保存しました</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="settings__section is-muted">
+    <h2>今後追加する設定</h2>
+    <p class="hint">AI 分析の対象外設定(STEP 2b)/ラベル連携(STEP 3)/文体(STEP 4)</p>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/settings_store.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}
