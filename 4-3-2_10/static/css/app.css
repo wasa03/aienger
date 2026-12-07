@@ -131,6 +131,15 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .detail__actions { margin-top: 10px; display: flex; gap: 8px; }
 .status-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .panel .notice { margin: 8px 0 0; }
+.reply__controls { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; margin-bottom: 6px; }
+.reply__controls select, .reply__controls input, .reply__body, .form select, .form textarea {
+  padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius); font: inherit; background: var(--bg);
+}
+.reply__body { width: 100%; margin-top: 8px; line-height: 1.7; resize: vertical; }
+.reply__questions { margin-top: 8px; padding: 10px 12px; border-radius: var(--radius); background: #fff9db; color: #8a6d00; font-size: 13px; }
+.reply__questions ul { margin: 4px 0 0; padding-left: 20px; }
+.reply__actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.form__row--top { align-items: start; }
 .list__bulk { padding: 10px 20px; border-bottom: 1px solid var(--border); }
 .detail__labels { margin-top: 8px; color: var(--text-sub); font-size: 12px; }
 

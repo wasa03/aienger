@@ -4,6 +4,7 @@ const SettingsStore = (() => {
   const DEFAULTS = {
     days: 7, maxThreads: 50, replyDays: 2, waitDays: 3,
     myNames: "", ignoreTo: "", importantSenders: "",
+    replyStyle: "polite", customStyle: "", signature: "",
   };
 
   function load() {

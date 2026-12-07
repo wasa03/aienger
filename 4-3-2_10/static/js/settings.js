@@ -23,4 +23,5 @@
 
   bind("fetch-settings", ["days", "maxThreads", "replyDays", "waitDays"]);
   bind("rule-settings", []);
+  bind("reply-settings", []);
 })();

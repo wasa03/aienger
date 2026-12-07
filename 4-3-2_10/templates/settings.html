@@ -95,9 +95,38 @@
     </form>
   </section>
 
+  <section class="settings__section">
+    <h2>返信文(AI)</h2>
+    <p class="hint">このブラウザ(localStorage)に保存されます。</p>
+    <form id="reply-settings" class="form">
+      <label class="form__row form__row--wide">
+        <span>文体の初期値</span>
+        <select name="replyStyle">
+          <option value="polite">丁寧なビジネス文</option>
+          <option value="soft">柔らかいビジネス文</option>
+          <option value="friendly">親しい取引先向け</option>
+          <option value="brief">簡潔な確認・報告文</option>
+          <option value="custom">自由入力(下で指定)</option>
+        </select>
+      </label>
+      <label class="form__row form__row--wide">
+        <span>自由入力の文体</span>
+        <input type="text" name="customStyle" maxlength="500" placeholder="例: 丁寧だが短め。最後に一言お礼を添える">
+      </label>
+      <label class="form__row form__row--wide form__row--top">
+        <span>署名</span>
+        <textarea name="signature" rows="5" maxlength="1000" placeholder="返信文の末尾に付ける署名(空欄なら付けません)"></textarea>
+      </label>
+      <div>
+        <button class="button button--primary" type="submit">保存</button>
+        <span class="hint" data-saved hidden>保存しました</span>
+      </div>
+    </form>
+  </section>
+
   <section class="settings__section is-muted">
     <h2>今後追加する設定</h2>
-    <p class="hint">AI 分析の対象外設定(STEP 2b)/ラベル連携(STEP 3)/文体(STEP 4)</p>
+    <p class="hint">AI による分類・要約と、AI 分析の対象外設定(STEP 2b)</p>
   </section>
 </main>
 {% endblock %}

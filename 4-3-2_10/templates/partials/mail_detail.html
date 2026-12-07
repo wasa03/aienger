@@ -30,6 +30,36 @@
       <p class="notice notice--error" id="action-error" hidden></p>
     </section>
 
+    <section class="panel">
+      <h3 class="panel__title">返信文を作成(AI)</h3>
+      <div class="reply__controls">
+        <select id="reply-style">
+          <option value="polite">丁寧なビジネス文</option>
+          <option value="soft">柔らかいビジネス文</option>
+          <option value="friendly">親しい取引先向け</option>
+          <option value="brief">簡潔な確認・報告文</option>
+          <option value="custom">自由入力(設定画面で指定)</option>
+        </select>
+        <input type="text" id="reply-instruction" maxlength="1000"
+               placeholder="追加の指示(例: 来週火曜で日程を提案、短めに)">
+        <button class="button button--primary" id="reply-generate" type="button">返信文を作成</button>
+      </div>
+      <p class="hint">押したときだけ OpenAI に送ります(1 回 1 円前後の見込み)。送信はしません。</p>
+      <p class="notice notice--error" id="reply-error" hidden></p>
+      <div id="reply-result" hidden>
+        <textarea class="reply__body" id="reply-body" rows="14"></textarea>
+        <div class="reply__questions" id="reply-questions-box" hidden>
+          <strong>送る前に確認すること</strong>
+          <ul id="reply-questions"></ul>
+        </div>
+        <div class="reply__actions">
+          <button class="button" id="reply-copy" type="button">コピー</button>
+          <button class="button button--primary" id="reply-draft" type="button">Gmail の下書きに保存</button>
+          <span class="hint" id="reply-meta"></span>
+        </div>
+      </div>
+    </section>
+
     <section>
       <h3 class="panel__title">スレッド内のやり取り</h3>
       <p class="notice notice--error" id="detail-error" hidden></p>

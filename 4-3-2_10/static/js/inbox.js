@@ -33,6 +33,20 @@
     trash: $("trash-button"),
   };
 
+  const reply = {
+    style: $("reply-style"),
+    instruction: $("reply-instruction"),
+    generate: $("reply-generate"),
+    error: $("reply-error"),
+    result: $("reply-result"),
+    body: $("reply-body"),
+    questionsBox: $("reply-questions-box"),
+    questions: $("reply-questions"),
+    copy: $("reply-copy"),
+    draft: $("reply-draft"),
+    meta: $("reply-meta"),
+  };
+
   const STATUS_CLASS = {
     要返信: "status--reply",
     "要確認・対応": "status--action",
@@ -51,6 +65,7 @@
     threadCache: new Map(),
     statuses: [],
     writable: new Set(),
+    replies: new Map(), // スレッドごとの返信文(画面を開いている間だけ保持)
   };
 
   // スレッド ID はアカウントごとに別なので、アカウントと組み合わせて区別する
@@ -311,6 +326,7 @@
     detail.account.textContent = summary.account_id;
     renderTriage(summary.triage);
     renderActions(summary);
+    renderReply(summary);
     detail.messages.replaceChildren();
     showError(detail.error, "");
 
@@ -416,6 +432,86 @@
       if (failed.length) showError(listErrorEl, `${failed.length} 件は移動できませんでした: ${failed[0].error}`);
     } catch (e) {
       showError(listErrorEl, e.message);
+    }
+  }
+
+  // ---- 返信文(AI) ----
+
+  function renderReply(t) {
+    const saved = state.replies.get(keyOf(t));
+    reply.style.value = saved?.style || SettingsStore.load().replyStyle || "polite";
+    reply.instruction.value = saved?.instruction || "";
+    showError(reply.error, "");
+    reply.result.hidden = !saved;
+    reply.generate.textContent = saved ? "作り直す" : "返信文を作成";
+    reply.generate.disabled = false;
+    reply.generate.onclick = () => generateReply(t);
+    reply.copy.onclick = copyReply;
+    reply.draft.onclick = () => saveDraft(t);
+    reply.draft.disabled = !state.writable.has(t.account_id);
+    reply.draft.textContent = "Gmail の下書きに保存";
+    if (!saved) return;
+    reply.body.value = saved.body;
+    reply.questions.replaceChildren(
+      ...saved.questions.map((q) => Object.assign(document.createElement("li"), { textContent: q }))
+    );
+    reply.questionsBox.hidden = saved.questions.length === 0;
+    reply.meta.textContent = saved.meta || "";
+  }
+
+  async function generateReply(t) {
+    const key = keyOf(t);
+    const s = SettingsStore.load();
+    reply.generate.disabled = true;
+    reply.generate.textContent = "作成中…";
+    showError(reply.error, "");
+    try {
+      const url = `/api/threads/${encodeURIComponent(t.account_id)}/${encodeURIComponent(t.thread_id)}/reply`;
+      const data = await postJSON(url, {
+        style: reply.style.value,
+        custom_style: s.customStyle,
+        instruction: reply.instruction.value,
+        signature: s.signature,
+        names: s.myNames,
+      });
+      state.replies.set(key, {
+        style: reply.style.value,
+        instruction: reply.instruction.value,
+        body: data.body,
+        questions: data.questions,
+        meta: `${data.model} ・ 入力 ${data.tokens.input} / 出力 ${data.tokens.output} トークン`,
+      });
+    } catch (e) {
+      showError(reply.error, e.message);
+    }
+    if (state.selectedKey === key) renderReply(t);
+  }
+
+  // 編集した内容を覚えておく(他のメールを開いて戻っても消えない)
+  reply.body.addEventListener("input", () => {
+    const saved = state.replies.get(state.selectedKey);
+    if (saved) saved.body = reply.body.value;
+  });
+
+  async function copyReply() {
+    await navigator.clipboard.writeText(reply.body.value);
+    reply.copy.textContent = "コピーしました";
+    setTimeout(() => (reply.copy.textContent = "コピー"), 1500);
+  }
+
+  async function saveDraft(t) {
+    reply.draft.disabled = true;
+    reply.draft.textContent = "保存中…";
+    showError(reply.error, "");
+    try {
+      const url = `/api/threads/${encodeURIComponent(t.account_id)}/${encodeURIComponent(t.thread_id)}/draft`;
+      const data = await postJSON(url, { body: reply.body.value });
+      reply.draft.textContent = "下書きに保存しました";
+      reply.meta.textContent = `宛先: ${data.to.join(", ")} ・ Gmail で確認して送信してください`;
+    } catch (e) {
+      showError(reply.error, e.message);
+      reply.draft.textContent = "Gmail の下書きに保存";
+      reply.draft.disabled = false;
     }
   }
 

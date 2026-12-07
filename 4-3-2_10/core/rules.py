@@ -41,7 +41,9 @@ FREE_DOMAINS = {
 
 # 引用部分の始まり(ここから下は過去のやり取りなので判定に使わない)
 QUOTE_START = re.compile(
-    r"^\s*(>|On .+ wrote:|.+(年|/).+(\d{1,2}:\d{2}).*(書きました|wrote)|-{2,}\s*(Original Message|Forwarded message|元のメッセージ|転送)|From:\s|差出人:\s|送信元:\s)",
+    r"^\s*(>|On .+ wrote:|.+(年|/).+(\d{1,2}:\d{2}).*(書きました|wrote)"
+    r"|\d{4}\s*[年/]\s*\d{1,2}\s*[月/]\s*\d{1,2}.*\d{1,2}:\d{2}.*[:：]\s*$"  # 日本語版 Gmail「2026年12月1日(月) 10:00 山田 <…>:」
+    r"|-{2,}\s*(Original Message|Forwarded message|元のメッセージ|転送)|From:\s|差出人:\s|送信元:\s)",
     re.I,
 )
 

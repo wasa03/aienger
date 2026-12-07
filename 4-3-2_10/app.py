@@ -15,7 +15,9 @@ from flask import Flask, abort, jsonify, redirect, render_template, request, ses
 import config
 from core import rules
 from core.models import to_dict
-from gmail import actions, auth
+from ai import reply as ai_reply
+from ai.client import AIError, model_name
+from gmail import actions, auth, drafts
 from gmail.fetch import GmailClient, GmailError
 from gmail.parse import JST
 
@@ -285,6 +287,70 @@ def api_trash():
             except GmailError as e:
                 results.append({"account": account, "thread_id": thread_id, "error": str(e)})
     return jsonify(results=results)
+
+
+def _text(data, name, max_len):
+    value = data.get(name) or ""
+    if not isinstance(value, str) or len(value) > max_len:
+        abort(400)
+    return value
+
+
+@app.route("/api/threads/<account>/<thread_id>/reply", methods=["POST"])
+def api_reply(account, thread_id):
+    """AI で返信文を作る(ボタンを押したときだけ呼ばれる)。送信・保存はしない。"""
+    account = account.lower()
+    if account not in config.ALLOWED_EMAILS or not thread_id.isalnum():
+        abort(400)
+    data = request.get_json(silent=True) or {}
+    style = _text(data, "style", 20)
+    if style not in ai_reply.STYLES and style != "custom":
+        abort(400)
+    client = _client(account)
+    if client is None:
+        return jsonify(error=f"{account} の連携が切れています。設定画面から再連携してください。"), 401
+    try:
+        thread = client.get_thread(thread_id)
+        if thread is None:
+            return jsonify(error="表示できるメールがありません。"), 404
+        draft, tokens = ai_reply.generate_reply(
+            thread,
+            my_names=_split(_text(data, "names", 200)),
+            style=style,
+            custom_style=_text(data, "custom_style", 500),
+            instruction=_text(data, "instruction", 1000),
+            signature=_text(data, "signature", 1000),
+        )
+    except GmailError as e:
+        return jsonify(error=str(e)), 502
+    except AIError as e:
+        return jsonify(error=str(e)), 502
+    return jsonify(body=draft.body, questions=draft.questions, tokens=tokens, model=model_name())
+
+
+@app.route("/api/threads/<account>/<thread_id>/draft", methods=["POST"])
+def api_draft(account, thread_id):
+    """返信文を Gmail の下書きとして保存する(送信はしない)。"""
+    if not thread_id.isalnum():
+        abort(400)
+    body = _text(request.get_json(silent=True) or {}, "body", 20000)
+    if not body.strip():
+        return jsonify(error="本文が空です。"), 400
+    client, error = _writable_client(account)
+    if error:
+        return error
+    try:
+        thread = client.get_thread(thread_id)
+        if thread is None:
+            return jsonify(error="表示できるメールがありません。"), 404
+        to = drafts.save_reply_draft(client, thread, body)
+    except GmailError as e:
+        return jsonify(error=str(e)), 502
+    return jsonify(ok=True, to=to, link=thread.link)
+
+
+def _split(value):
+    return [x.strip() for x in value.replace("、", ",").split(",") if x.strip()][:10]
 
 
 if __name__ == "__main__":
